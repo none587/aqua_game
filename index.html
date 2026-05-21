@@ -96,20 +96,7 @@ canvas{display:block;}
 #msgBox{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:8px 22px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap;z-index:30;}
 #msgBox.show{opacity:1;}
 
-/* Win screen */
-#winScreen{
-  position:absolute;inset:0;display:none;
-  flex-direction:column;align-items:center;justify-content:center;
-  z-index:50;
-  background:rgba(0,0,0,0.92);
-  color:#fff;
-}
-#winScreen h1{font-size:36px;margin-bottom:14px;}
-#winScreen p{font-size:16px;color:#a5b4fc;margin-bottom:28px;text-align:center;max-width:400px;line-height:1.8;}
-#winScreen button{background:#7c3aed;color:#fff;border:none;padding:13px 36px;border-radius:10px;font-size:16px;cursor:pointer;pointer-events:all;}
-#winScreen button:hover{background:#6d28d9;}
-
-#endScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:25;background:#000;color:#fff;font-size:24px;}
+#endScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;background:#000;overflow-y:auto;}
 </style>
 </head>
 <body>
@@ -148,13 +135,6 @@ canvas{display:block;}
     <h1>☀️ Buổi Sáng Tại Hồ</h1>
     <p>Mặt trời đang nung nóng hồ nước. Hãy <b>di chuyển chuột</b> để điều hướng tia sáng chiếu vào hồ. Nhưng coi chừng tàu thuyền và mây di chuyển sẽ <b>chặn tia nắng</b>! Khi nhiệt độ đạt <b>100°C</b>, giọt nước Aqua sẽ bay lên!</p>
     <button onclick="startGame()">Bắt đầu ☀️</button>
-  </div>
-
-  <!-- Win Screen màn 3 -->
-  <div id="winScreen">
-    <h1>☠️ Nhiệm Vụ Hoàn Thành!</h1>
-    <p>Bạn đã <b>đầu độc thành công</b> nguồn nước sinh hoạt của người dân.<br>Aqua — từ một giọt nước trong lành đến kẻ hủy diệt môi trường.</p>
-    <button onclick="document.getElementById('winScreen').style.display='none'">Đóng</button>
   </div>
 
   <div id="msgBox"></div>
@@ -197,6 +177,7 @@ const TUTORIALS = {
       '⚡ Hạt năng lượng vàng bay ngang — nhặt để sạc sức nhảy',
       '🦅 Tránh chim săn mồi — có nhiều tốc độ khác nhau!',
       '💨 Né các đám khói độc từ nhà máy bên dưới',
+      '⚠️ Năng lượng chỉ 60% — hãy thu thập hạt vàng ngay!',
       '🎯 Bay lên đến Vương Quốc Đám Mây để sang màn tiếp!'
     ]
   },
@@ -206,7 +187,7 @@ const TUTORIALS = {
     tips: [
       '🕹️ WASD hoặc phím mũi tên để di chuyển',
       '☁️ Ăn đám mây TRẮNG nhỏ hơn bạn để lớn lên',
-      '⛈️ Mây XÁM lớn hơn sẽ đuổi khi bạn vào gần ~140px',
+      '⛈️ Mây XÁM lớn hơn sẽ đuổi khi bạn vào gần ~220px',
       '🟠 Mây xám chuyển cam khi vào vùng nguy hiểm — hãy tránh!',
       '📈 Tiến hóa đủ 100% để sang màn 3'
     ]
@@ -293,24 +274,76 @@ function transitionTo(lvl){
   running=false; currentLevel=lvl;
   if(lvl===1){
     showOverlay('MÀN 1','☁️ Hành Trình Lên Mây',
-      'Aqua bốc hơi thành giọt sương bay lên trời! Nhấn <b>SPACE hoặc Click</b> để nhảy, <b>A/D</b> để né. Nhặt <b>⚡ năng lượng</b> bay ngang để sạc sức!',
+      'Aqua bốc hơi thành giọt sương bay lên trời! Nhấn <b>SPACE hoặc Click</b> để nhảy, <b>A/D</b> để né. Nhặt <b>⚡ năng lượng</b> bay ngang để sạc sức! <b>Chú ý: năng lượng ban đầu chỉ 60%!</b>',
       'Bay lên 🚀','startL1');
   } else if(lvl===2){
     showOverlay('MÀN 2','☁️ Vương Quốc Đám Mây',
-      'Dùng <b>WASD/mũi tên</b> để di chuyển. Nuốt mây nhỏ hơn để tiến hóa. Mây xám lớn hơn sẽ <b>đuổi theo bạn</b> khi vào gần!',
+      'Dùng <b>WASD/mũi tên</b> để di chuyển. Nuốt mây nhỏ hơn để tiến hóa. Mây xám lớn hơn sẽ <b>đuổi theo bạn</b> khi vào gần (phạm vi rộng ~220px)!',
       'Tiến hóa Đám Mây ⛈️','startL2');
   } else if(lvl===3){
     showOverlay('MÀN 3','💀 Đào Đường Hại Dân',
       'Đào đất để dẫn nước tím độc hại xuống nước ngầm, rồi đến giếng dân sinh. <b>Kéo chuột để đào.</b> Chỉ cần nước nhiễm <b>chạm vào giếng</b> là thắng!',
       'Bắt đầu hủy hoại ☣️','startL3');
   } else if(lvl===4){
-    // Win screen màn 3
-    document.getElementById('winScreen').style.display='flex';
+    showEndScreen();
   }
 }
 function startL1(){ hideOverlay(); showTutorial(1,()=>{ initL1(); running=true; }); }
 function startL2(){ hideOverlay(); showTutorial(2,()=>{ initL2(); running=true; }); }
 function startL3(){ hideOverlay(); showTutorial(3,()=>{ initL3(); running=true; }); }
+
+// ═══════════════════════════════════════════
+// END SCREEN — Triết học Mác-Lênin
+// ═══════════════════════════════════════════
+function showEndScreen(){
+  const es = document.getElementById('endScreen');
+  es.style.display = 'flex';
+  es.innerHTML = `
+    <div style="max-width:620px;text-align:center;padding:40px 24px;font-family:'Segoe UI',sans-serif;">
+      <div style="font-size:52px;margin-bottom:14px;">☯</div>
+      <div style="font-size:11px;letter-spacing:4px;color:#7c3aed;margin-bottom:12px;text-transform:uppercase;">Triết Học Mác — Lênin</div>
+      <h2 style="font-size:22px;color:#fff;margin-bottom:8px;line-height:1.5;font-weight:500;">Quy luật chuyển hóa từ<br/>những thay đổi về lượng thành những thay đổi về chất</h2>
+      <p style="color:rgba(255,255,255,.45);font-size:12px;margin-bottom:18px;line-height:1.7;">Hành trình của Aqua — từ giọt nước đến hơi, đến mây, đến mưa, đến nước độc —<br/>là minh họa trực quan của quy luật lượng–chất qua 4 giai đoạn:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;text-align:left;">
+        <div style="background:rgba(255,160,40,.08);border:1px solid rgba(255,160,40,.3);border-radius:10px;padding:14px 16px;">
+          <div style="font-size:16px;margin-bottom:6px;">☀️ Màn 0 — Bốc hơi</div>
+          <div style="color:rgba(255,200,120,.9);font-size:11px;font-weight:600;margin-bottom:4px;">LƯỢNG → CHẤT</div>
+          <div style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.7;">Nhiệt độ tích lũy từng độ. Đến <b style="color:#fcd34d;">100°C</b> — điểm nút — nước đột ngột chuyển sang thể khí. Không dần dần, mà là bước nhảy vọt về chất.</div>
+        </div>
+        <div style="background:rgba(80,220,140,.08);border:1px solid rgba(80,220,140,.3);border-radius:10px;padding:14px 16px;">
+          <div style="font-size:16px;margin-bottom:6px;">🌬️ Màn 1 — Bay lên</div>
+          <div style="color:rgba(120,240,160,.9);font-size:11px;font-weight:600;margin-bottom:4px;">CHẤT MỚI → LƯỢNG MỚI</div>
+          <div style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.7;">Aqua — giờ là hơi nước — tích lũy theo hình thức mới. Chất thay đổi kéo theo <b style="color:#86efac;">thước đo lượng mới</b>: năng lượng và độ cao thay thế nhiệt độ.</div>
+        </div>
+        <div style="background:rgba(140,160,255,.08);border:1px solid rgba(140,160,255,.3);border-radius:10px;padding:14px 16px;">
+          <div style="font-size:16px;margin-bottom:6px;">☁️ Màn 2 — Đám mây</div>
+          <div style="color:rgba(180,190,255,.9);font-size:11px;font-weight:600;margin-bottom:4px;">LƯỢNG → CHẤT (lần 2)</div>
+          <div style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.7;">Hơi nước hấp thụ dần từng phần tử. Đến ngưỡng <b style="color:#a5b4fc;">100% tiến hóa</b>, đám mây đủ nặng để kết tủa — chuyển sang chất mới: mưa.</div>
+        </div>
+        <div style="background:rgba(180,50,220,.08);border:1px solid rgba(180,50,220,.3);border-radius:10px;padding:14px 16px;">
+          <div style="font-size:16px;margin-bottom:6px;">☠️ Màn 3 — Thấm độc</div>
+          <div style="color:rgba(220,120,255,.9);font-size:11px;font-weight:600;margin-bottom:4px;">LƯỢNG NHỎ → BIẾN CHẤT</div>
+          <div style="color:rgba(255,255,255,.6);font-size:12px;line-height:1.7;">Từng phân tử độc âm thầm lan dần. Vượt ngưỡng chịu đựng — <b style="color:#e879f9;">biến đổi chất không thể đảo ngược</b>: nước sạch thành nước độc.</div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:16px 20px;margin-bottom:24px;">
+        <div style="color:rgba(255,255,255,.4);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Quy luật phổ quát</div>
+        <p style="color:rgba(255,255,255,.8);font-size:13px;line-height:1.9;margin:0;">Sự thay đổi về <b style="color:#e2e8f0;">lượng</b> khi đạt đến <b style="color:#e2e8f0;">điểm nút</b> tất yếu dẫn đến sự thay đổi về <b style="color:#e2e8f0;">chất</b>. Chất mới lại mở ra một quá trình tích lũy lượng hoàn toàn mới — đó là bản chất của mọi vận động và phát triển.</p>
+      </div>
+      <button onclick="restartFromEnd()" style="background:#1e40af;color:#fff;border:none;padding:13px 36px;border-radius:8px;font-size:15px;cursor:pointer;pointer-events:all;">🔄 Chơi lại từ đầu</button>
+    </div>`;
+}
+function restartFromEnd(){
+  document.getElementById('endScreen').style.display = 'none';
+  currentLevel = 0;
+  running = false;
+  canvas.onmousedown = null;
+  window.onmouseup = null;
+  canvas.onmousemove = null;
+  showOverlay('MÀN 0','☀️ Buổi Sáng Tại Hồ',
+    'Mặt trời đang nung nóng hồ nước. Hãy <b>di chuyển chuột</b> để điều hướng tia sáng chiếu vào hồ. Nhưng coi chừng tàu thuyền và mây di chuyển sẽ <b>chặn tia nắng</b>! Khi nhiệt độ đạt <b>100°C</b>, giọt nước Aqua sẽ bay lên!',
+    'Bắt đầu ☀️','startGame');
+}
 
 // ═══════════════════════════════════════════
 // LEVEL 0 — BỐC HƠI
@@ -478,7 +511,7 @@ function initL1(){
   L1={
     px:W/2, py:L1_WORLD_H-H*.25,
     vy:0, scrollY:L1_WORLD_H-H,
-    purity:100, energy:100,
+    purity:100, energy:60,   // ← SỬA: energy bắt đầu 60% thay vì 100%
     pellets:[], smokes:[], birds:[],
     cloudGoalY:200,
     dead:false
@@ -530,7 +563,7 @@ function initL1(){
   }
   setHUD(1,'Độ sạch (%)','linear-gradient(90deg,#00cfff,#00ff88)');
   showBar2('Năng lượng nhảy');
-  updateBar(100); updateBar2(100);
+  updateBar(100); updateBar2(60);
 }
 
 function drawL1(){
@@ -648,10 +681,10 @@ function drawL1(){
 
 // ═══════════════════════════════════════════
 // LEVEL 2 — VƯƠNG QUỐC ĐÁM MÂY
-// ĐÃ SỬA: bán kính đuổi 140px, tốc độ đuổi giảm
+// SỬA: L2_CHASE_R tăng lên 220px
 // ═══════════════════════════════════════════
 let L2={};
-const L2_CHASE_R = 140; // giảm từ 250 → 140
+const L2_CHASE_R = 220; // ← SỬA: tăng từ 140 → 220
 
 function initL2(){
   L2={px:W/2,py:H/2,size:22,evoBar:0,clouds:[],done:false};
@@ -688,20 +721,17 @@ function drawL2(){
 
     if(isEnemy&&isBigger){
       if(dist<L2_CHASE_R){
-        // Tốc độ đuổi chậm hơn: max 1.2 thay vì 3.2
         const chaseSpd = 0.6 + (1 - dist/L2_CHASE_R) * 0.6;
         const angle=Math.atan2(L2.py-c.y,L2.px-c.x);
         c.vx+=Math.cos(angle)*0.08;
         c.vy+=Math.sin(angle)*0.08;
         const spd2=Math.hypot(c.vx,c.vy);
         if(spd2>chaseSpd){ c.vx=c.vx/spd2*chaseSpd; c.vy=c.vy/spd2*chaseSpd; }
-        // Vùng nguy hiểm — vẽ nhẹ hơn
         ctx.save();
         ctx.beginPath(); ctx.arc(c.x,c.y,L2_CHASE_R,0,Math.PI*2);
         ctx.strokeStyle=`rgba(239,68,68,${0.03+0.08*(1-dist/L2_CHASE_R)})`;
         ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
       } else {
-        // Wander tự nhiên
         c.wanderTimer--;
         if(c.wanderTimer<=0){ c.wanderAngle+=(Math.random()-.5)*1.4; c.wanderTimer=55+Math.random()*90; }
         c.vx+=Math.cos(c.wanderAngle)*0.05; c.vy+=Math.sin(c.wanderAngle)*0.05;
@@ -752,7 +782,6 @@ function drawL2(){
 
 // ═══════════════════════════════════════════
 // LEVEL 3 — ĐÀO ĐƯỜNG HẠI DÂN
-// ĐÃ SỬA: chỉ cần nước nhiễm CHẠM vào giếng là THẮNG ngay
 // ═══════════════════════════════════════════
 let L3={};
 let l3drawing=false;
@@ -833,19 +862,16 @@ function l3Tick(){
       }
       if(cell===5) continue;
 
-      // ★ Kiểm tra chạm giếng — thắng ngay khi nước nhiễm (6) đến ô giếng (3)
       if(cell===6&&r+1<rows&&grid[r+1][c]===3){
         const w=L3.wells.find(w=>Math.abs(w.col-c)<=1&&w.row===r+1);
         if(w&&!w.filled){
           w.filled=true;
           showMsg(`☠️ Giếng ${L3.wells.indexOf(w)+1} bị đầu độc!`, 3000);
-          // Kiểm tra tất cả giếng
           const allFilled=L3.wells.every(ww=>ww.filled);
           if(allFilled){
             L3.won=true; running=false;
             setTimeout(()=>transitionTo(4), 800);
           } else {
-            // Nếu ít nhất 1 giếng bị — tiến độ tăng, thắng khi đủ
             const filled=L3.wells.filter(ww=>ww.filled).length;
             L3.winProgress=filled/L3.wells.length*100;
             if(L3.winProgress>=100){ L3.won=true; running=false; setTimeout(()=>transitionTo(4),800); }
@@ -862,7 +888,6 @@ function l3Tick(){
           continue;
         }
         if(bot===3){
-          // Nước nhiễm chạm giếng trực tiếp từ trên — thắng ngay
           if(cell===6){
             const w=L3.wells.find(w=>Math.abs(w.col-c)<=1&&w.row===r+1);
             if(w&&!w.filled){
@@ -898,7 +923,6 @@ function l3Tick(){
   }
   L3.grid=next;
 
-  // Cập nhật winProgress
   const filled=L3.wells.filter(w=>w.filled).length;
   L3.winProgress=filled/L3.wells.length*100;
   updateBar(L3.winProgress);
@@ -969,7 +993,6 @@ function drawL3(){
     ctx.lineWidth=1; ctx.stroke();
   });
 
-  // Well labels
   L3.wells.forEach((w,i)=>{
     const wx=w.col*cs, wy=w.row*cs-28;
     if(wy<0) return;
@@ -980,7 +1003,6 @@ function drawL3(){
     ctx.restore();
   });
 
-  // Legend
   const legend=[
     {color:'#a855f7',label:'Nước Tím (Độc)'},
     {color:'#2563eb',label:'Nước Ngầm (Sạch)'},
